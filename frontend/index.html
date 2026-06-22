@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel — Agentic Financial-Crime Investigation Copilot</title>
+  <meta name="description" content="Multi-agent AML investigation copilot: anomaly + graph detection, LangGraph agentic investigation, citation-grounded SAR narratives with human-in-the-loop review." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">Sentinel</div>
+          <div class="brand-sub">AML Investigation Copilot</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="alerts">
+          <span class="nav-ico">⚠</span> Alert Queue
+          <span class="nav-badge" id="alert-count"></span>
+        </button>
+        <button class="nav-item" data-view="investigation" id="nav-investigation" disabled>
+          <span class="nav-ico">🔎</span> Investigation
+        </button>
+        <button class="nav-item" data-view="network" id="nav-network" disabled>
+          <span class="nav-ico">🕸</span> Network
+        </button>
+        <button class="nav-item" data-view="metrics">
+          <span class="nav-ico">📊</span> Metrics &amp; Evals
+        </button>
+        <button class="nav-item" data-view="about">
+          <span class="nav-ico">ℹ</span> About
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="engine-pill" id="engine-pill">engine: …</div>
+        <div class="foot-note">Synthetic data · demo system<br/>Human-in-the-loop required</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ALERT QUEUE -->
+      <section class="view active" id="view-alerts">
+        <header class="view-head">
+          <div>
+            <h1>Alert Queue</h1>
+            <p class="subtitle">Transactions flagged by the two-stage detector (Isolation Forest + graph analytics). Click an alert to open it.</p>
+          </div>
+          <div class="head-stats" id="queue-stats"></div>
+        </header>
+        <div class="card table-card">
+          <table class="alerts-table">
+            <thead>
+              <tr>
+                <th>Alert</th><th>Flow</th><th>Amount</th><th>Risk</th>
+                <th>Typology hypothesis</th><th>Status</th><th class="gt-col">Ground truth*</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-tbody"></tbody>
+          </table>
+          <p class="table-foot">*Ground-truth labels exist because the data is synthetic (AMLSim-style simulator). They are shown for evaluation transparency only — the agent never sees them.</p>
+        </div>
+      </section>
+
+      <!-- INVESTIGATION -->
+      <section class="view" id="view-investigation">
+        <header class="view-head">
+          <div>
+            <h1 id="inv-title">Investigation</h1>
+            <p class="subtitle" id="inv-subtitle"></p>
+          </div>
+          <div><button class="btn primary" id="btn-run">▶ Run agent investigation</button></div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card" id="alert-detail-card">
+            <h2>Alert detail</h2>
+            <div id="alert-detail"></div>
+          </div>
+          <div class="card">
+            <h2>Why it was flagged <span class="hint">(model explainability)</span></h2>
+            <ul class="reason-list" id="alert-reasons"></ul>
+            <h3>Feature deviations (z-scores)</h3>
+            <div id="feature-bars"></div>
+          </div>
+        </div>
+
+        <div class="card" id="agent-card" style="display:none">
+          <h2>Agent investigation trace <span class="hint">(full audit log)</span></h2>
+          <div class="timeline" id="agent-timeline"></div>
+        </div>
+
+        <div class="grid-2" id="result-grids" style="display:none">
+          <div class="card">
+            <h2>Draft SAR narrative <span class="pill" id="narrative-engine-pill"></span></h2>
+            <div class="narrative" id="narrative"></div>
+            <div class="critic-box" id="critic-box"></div>
+            <div class="decision-box" id="decision-box">
+              <h3>Human analyst decision <span class="hint">(required — the agent cannot close a case)</span></h3>
+              <textarea id="decision-note" placeholder="Disposition rationale (becomes part of the audit record)…"></textarea>
+              <div class="decision-actions">
+                <button class="btn danger" id="btn-file">⬆ Escalate — File SAR</button>
+                <button class="btn ghost" id="btn-dismiss">✓ Dismiss — Not suspicious</button>
+              </div>
+              <div class="decision-done" id="decision-done" style="display:none"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Grounding sources <span class="hint">(retrieved policy excerpts)</span></h2>
+            <div id="sources"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NETWORK -->
+      <section class="view" id="view-network">
+        <header class="view-head">
+          <div>
+            <h1>Counterparty network</h1>
+            <p class="subtitle" id="network-subtitle">Transaction graph neighborhood of the subject account. Node color = account risk score from graph analytics.</p>
+          </div>
+        </header>
+        <div class="card">
+          <canvas id="network-canvas" width="1200" height="640"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="background:#22d3a5"></i> low risk</span>
+            <span><i class="dot" style="background:#eab308"></i> medium</span>
+            <span><i class="dot" style="background:#f43f5e"></i> high risk</span>
+            <span><i class="dot ring"></i> subject account</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- METRICS -->
+      <section class="view" id="view-metrics">
+        <header class="view-head">
+          <div>
+            <h1>Metrics &amp; Evaluations</h1>
+            <p class="subtitle">Offline eval suite: detection performance, retrieval quality, and narrative grounding. Regenerate with <code>python scripts/bootstrap.py</code>.</p>
+          </div>
+        </header>
+        <div id="metrics-content"></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="view" id="view-about">
+        <header class="view-head"><div><h1>About Sentinel</h1></div></header>
+        <div class="card about">
+          <p><strong>Sentinel</strong> is an agentic financial-crime investigation copilot. When a transaction is flagged, a human investigator normally spends hours gathering context, matching typologies, reviewing policy, and writing a Suspicious Activity Report. Sentinel automates that loop — and keeps the human in charge of the decision.</p>
+          <h3>Three layers</h3>
+          <ol>
+            <li><strong>Detection</strong> — Isolation Forest over interpretable behavioral features, blended with graph analytics (fan-in/fan-out, pass-through ratio, cycle detection, burst scoring) that catch mule rings and layering chains single-transaction models miss.</li>
+            <li><strong>Agentic investigation</strong> — a LangGraph state machine: Planner → Evidence tools → Policy-RAG → Narrative → Critic, with a self-correction retry loop and a hard interrupt before any disposition.</li>
+            <li><strong>Auditable explanation</strong> — a SAR-style narrative with inline citations to policy excerpts and z-score-backed anomaly reasons, verified by a deterministic critic (citation validity, numeric faithfulness) before a human ever sees it.</li>
+          </ol>
+          <h3>Responsible AI</h3>
+          <ul>
+            <li>All data is <strong>synthetic</strong> (AMLSim-inspired simulator); no real financial data is used anywhere.</li>
+            <li>Every agent step, tool call, retrieval, and decision is written to an immutable audit log.</li>
+            <li>The agent can only <em>recommend</em>; SAR filing / case closure requires a human analyst decision.</li>
+            <li>The critic gate makes unsupported claims a hard failure, not a quality issue.</li>
+          </ul>
+          <p class="muted">Source on GitHub — see README for architecture, eval methodology, and deployment guides.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" style="display:none">
+    <div class="overlay-box">
+      <div class="spinner"></div>
+      <div class="overlay-title">Agent investigating…</div>
+      <div class="overlay-steps" id="overlay-steps">planner → evidence → policy-rag → narrative → critic</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
