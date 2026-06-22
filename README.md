@@ -7,16 +7,9 @@
 ![LangGraph](https://img.shields.io/badge/agents-LangGraph-green)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-<!-- ============================================================
-  DEMO BLOCK — fill these in after deploying & recording (see docs/DEMO_SCRIPT.md):
-   1. Deploy to Render or HF Spaces, then replace the URL on the "Live demo" line below.
-   2. Record a ~90-second screen capture of the flow, save it as docs/demo.gif,
-      then DELETE the surrounding comment markers so the image + link render.
-
-**▶ [Live demo](https://REPLACE-WITH-YOUR-DEPLOY-URL)**  ·  source below
+**▶ [Live demo](https://sentinel-71jj.onrender.com)**  ·  source below
 
 ![Sentinel — an agent investigating an AML alert end to end](docs/demo.gif)
-============================================================ -->
 
 ```mermaid
 flowchart LR
