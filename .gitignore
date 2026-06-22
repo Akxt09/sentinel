@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+
+# Environment
+.env
+
+# Private strategy/notes — never publish
+Logic.md
+*-PRIVATE.md
+*-private.md
+
+# Generated artifacts (recreated by scripts/bootstrap.py)
+artifacts/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
